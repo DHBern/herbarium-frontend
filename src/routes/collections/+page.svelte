@@ -4,6 +4,7 @@
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	let failedImages = $state<Record<string, string | undefined>>({});
 </script>
 
 <div class="px-8 pt-16 image-background h-[30vh]"></div>
@@ -22,11 +23,18 @@
 						href={resolve('/collections/[collection]', { collection: collection.slug })}
 					>
 						{#if collection.featured}
-							<enhanced:img
-								src={collection.featured}
-								alt=""
-								class="aspect-4/3 w-full object-cover"
-							/>
+							{#if failedImages[collection.slug] === collection.featured}
+								<div class="aspect-4/3 w-full bg-primary-100 flex items-center justify-center">
+									<i class="fa-solid fa-image fa-2xl text-primary-400" aria-hidden="true"></i>
+								</div>
+							{:else}
+								<enhanced:img
+									src={collection.featured}
+									alt=""
+									class="aspect-4/3 w-full object-cover"
+									onerror={() => (failedImages[collection.slug] = collection.featured)}
+								/>
+							{/if}
 						{:else}
 							<div class="aspect-4/3 w-full bg-primary-200 flex items-center justify-center">
 								<i class="fa-solid fa-leaf fa-2xl text-primary-500" aria-hidden="true"></i>
