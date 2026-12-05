@@ -5,6 +5,7 @@
 	import { goto } from '$app/navigation';
 	import type { AssetPath } from '$app/types';
 	import { addFlagToCountry, setGenusAndSpeciesItalic } from '#lib/functions.js';
+	import { detectJxlSupport, enableJxlTiles } from '#lib/iiif-jxl.js';
 	import { resultNavigation } from '#lib/stores.svelte.js';
 	import iiifLogo from '#lib/assets/IIIF-logo-colored-text.svg';
 	import ItemList from '#lib/components/ItemList.svelte';
@@ -77,81 +78,98 @@
 			goToItem(nextSlug);
 		}
 	}
-	onMount(async () => {
-		OpenSeadragon = (await import('openseadragon')).default;
-		viewer = new OpenSeadragon.Viewer({
-			id: 'viewer',
-			// a directory prefix, not a single file, so it isn't part of the generated AssetPath union
-			prefixUrl: asset('openseadragon-svg-icons/icons/' as AssetPath),
-			showNavigator: true,
-			navImages: {
-				zoomIn: {
-					REST: 'zoomin_rest.svg',
-					GROUP: 'zoomin_grouphover.svg',
-					HOVER: 'zoomin_hover.svg',
-					DOWN: 'zoomin_pressed.svg'
+	onMount(() => {
+		let disposed = false;
+		async function initializeViewer() {
+			const [module, jxlSupported] = await Promise.all([
+				import('openseadragon'),
+				detectJxlSupport()
+			]);
+			if (disposed) return;
+			OpenSeadragon = module.default;
+			const initializedViewer = new OpenSeadragon.Viewer({
+				id: 'viewer',
+				// a directory prefix, not a single file, so it isn't part of the generated AssetPath union
+				prefixUrl: asset('openseadragon-svg-icons/icons/' as AssetPath),
+				showNavigator: true,
+				navImages: {
+					zoomIn: {
+						REST: 'zoomin_rest.svg',
+						GROUP: 'zoomin_grouphover.svg',
+						HOVER: 'zoomin_hover.svg',
+						DOWN: 'zoomin_pressed.svg'
+					},
+					next: {
+						REST: 'next_rest.svg',
+						GROUP: 'next_grouphover.svg',
+						HOVER: 'next_hover.svg',
+						DOWN: 'next_pressed.svg'
+					},
+					previous: {
+						REST: 'previous_rest.svg',
+						GROUP: 'previous_grouphover.svg',
+						HOVER: 'previous_hover.svg',
+						DOWN: 'previous_pressed.svg'
+					},
+					fullpage: {
+						REST: 'fullpage_rest.svg',
+						GROUP: 'fullpage_grouphover.svg',
+						HOVER: 'fullpage_hover.svg',
+						DOWN: 'fullpage_pressed.svg'
+					},
+					home: {
+						REST: 'home_rest.svg',
+						GROUP: 'home_grouphover.svg',
+						HOVER: 'home_hover.svg',
+						DOWN: 'home_pressed.svg'
+					},
+					zoomOut: {
+						REST: 'zoomout_rest.svg',
+						GROUP: 'zoomout_grouphover.svg',
+						HOVER: 'zoomout_hover.svg',
+						DOWN: 'zoomout_pressed.svg'
+					},
+					rotateleft: {
+						REST: 'rotateleft_rest.svg',
+						GROUP: 'rotateleft_grouphover.svg',
+						HOVER: 'rotateleft_hover.svg',
+						DOWN: 'rotateleft_pressed.svg'
+					},
+					rotateright: {
+						REST: 'rotateright_rest.svg',
+						GROUP: 'rotateright_grouphover.svg',
+						HOVER: 'rotateright_hover.svg',
+						DOWN: 'rotateright_pressed.svg'
+					},
+					flip: {
+						REST: 'flip_rest.svg',
+						GROUP: 'flip_grouphover.svg',
+						HOVER: 'flip_hover.svg',
+						DOWN: 'flip_pressed.svg'
+					}
 				},
-				next: {
-					REST: 'next_rest.svg',
-					GROUP: 'next_grouphover.svg',
-					HOVER: 'next_hover.svg',
-					DOWN: 'next_pressed.svg'
-				},
-				previous: {
-					REST: 'previous_rest.svg',
-					GROUP: 'previous_grouphover.svg',
-					HOVER: 'previous_hover.svg',
-					DOWN: 'previous_pressed.svg'
-				},
-				fullpage: {
-					REST: 'fullpage_rest.svg',
-					GROUP: 'fullpage_grouphover.svg',
-					HOVER: 'fullpage_hover.svg',
-					DOWN: 'fullpage_pressed.svg'
-				},
-				home: {
-					REST: 'home_rest.svg',
-					GROUP: 'home_grouphover.svg',
-					HOVER: 'home_hover.svg',
-					DOWN: 'home_pressed.svg'
-				},
-				zoomOut: {
-					REST: 'zoomout_rest.svg',
-					GROUP: 'zoomout_grouphover.svg',
-					HOVER: 'zoomout_hover.svg',
-					DOWN: 'zoomout_pressed.svg'
-				},
-				rotateleft: {
-					REST: 'rotateleft_rest.svg',
-					GROUP: 'rotateleft_grouphover.svg',
-					HOVER: 'rotateleft_hover.svg',
-					DOWN: 'rotateleft_pressed.svg'
-				},
-				rotateright: {
-					REST: 'rotateright_rest.svg',
-					GROUP: 'rotateright_grouphover.svg',
-					HOVER: 'rotateright_hover.svg',
-					DOWN: 'rotateright_pressed.svg'
-				},
-				flip: {
-					REST: 'flip_rest.svg',
-					GROUP: 'flip_grouphover.svg',
-					HOVER: 'flip_hover.svg',
-					DOWN: 'flip_pressed.svg'
-				}
-			},
-			// always bind the prev/next controls; the effect below toggles the mode per item
-			sequenceMode: true,
-			crossOriginPolicy: 'Anonymous'
-		});
-		viewer.addHandler('open-failed', () => {
-			imageOpenFailed = true;
-		});
-		for (const el of [downloadLinkEl, manifestLinkEl]) {
-			if (!el) continue;
-			viewer.addControl(el, { anchor: OpenSeadragon.ControlAnchor.TOP_LEFT });
-			el.style.display = 'block';
+				// always bind the prev/next controls; the effect below toggles the mode per item
+				sequenceMode: true,
+				crossOriginPolicy: 'Anonymous'
+			});
+			initializedViewer.addHandler('open-failed', () => {
+				imageOpenFailed = true;
+			});
+			if (jxlSupported) {
+				initializedViewer.addHandler('open', () => enableJxlTiles(initializedViewer));
+			}
+			for (const el of [downloadLinkEl, manifestLinkEl]) {
+				if (!el) continue;
+				initializedViewer.addControl(el, { anchor: OpenSeadragon.ControlAnchor.TOP_LEFT });
+				el.style.display = 'block';
+			}
+			viewer = initializedViewer;
 		}
+		void initializeViewer();
+		return () => {
+			disposed = true;
+			viewer?.destroy();
+		};
 	});
 
 	$effect(() => {
@@ -192,9 +210,9 @@
 							>
 								<i class="fa-solid fa-arrow-left"></i>
 							</button>
-							<span class="text-sm font-medium"
-								>{currentIndex + 1} / {resultNavigation.ids.length}</span
-							>
+							<span class="text-sm font-medium">
+								{currentIndex + 1} / {resultNavigation.ids.length}
+							</span>
 							<button
 								class="btn-icon preset-tonal-primary"
 								disabled={!nextSlug}
@@ -303,8 +321,10 @@
 				Found an error? Please contact <a
 					class="anchor"
 					href="mailto:katja.rembold@unibe.ch"
-					target="_blank">Katja Rembold</a
+					target="_blank"
 				>
+					Katja Rembold
+				</a>
 			</p>
 		{/if}
 	</div>
