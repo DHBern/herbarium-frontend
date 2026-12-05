@@ -16,10 +16,14 @@ export default defineConfig({
 	plugins: [
 		enhancedImages(),
 		dsv(),
+		mdsvex({
+			extensions: ['.md'],
+			templates: { default: markdownLayout },
+			smart_punctuation: true
+		}),
 		sveltekit({
-			extensions: ['.svelte', '.md'],
 			compilerOptions: { experimental: { async: true } },
-			preprocess: [vitePreprocess(), mdsvex({ extensions: ['.md'], layout: markdownLayout })],
+			preprocess: [vitePreprocess()],
 			inspector: true,
 			adapter: adapter({ fallback: '404.html' }),
 			prerender: {
