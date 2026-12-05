@@ -1,5 +1,6 @@
 ---
 title: 'Insect feeding traces'
+featured: 'BERN-B-00004905_1'
 ---
 
 # Insect feeding traces

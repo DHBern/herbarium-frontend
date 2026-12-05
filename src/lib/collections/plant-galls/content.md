@@ -1,5 +1,6 @@
 ---
 title: 'Plant galls'
+featured: 'BERN-B-00004858_1'
 ---
 
 # Plant galls
