@@ -45,7 +45,7 @@
 			<li>
 				<UnitThumbnail
 					id={unit.Catalog_Number}
-					imageId={unitImageId(unit)}
+					imageId={unitImageId(unit, data.structure)}
 					title={unit.Unit_Title}
 					sizes="auto, (min-width: 40rem) 12rem, calc(50vw - 2.25rem)"
 					href={resolve('/item/[collection]/[slug]', {

@@ -61,6 +61,7 @@ export interface CollectionContent {
 export interface CollectionStructure {
 	units: ItemStructure[];
 	contents?: ItemStructure[];
+	numberedImages?: boolean;
 }
 
 export interface CollectionInfo {

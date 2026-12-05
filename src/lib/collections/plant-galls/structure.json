@@ -1,4 +1,5 @@
 {
+	"numberedImages": true,
 	"units": [
 		{ "label": "Title", "key": "Unit_Title" },
 		{ "label": "Catalog Number", "key": "Catalog_Number" },

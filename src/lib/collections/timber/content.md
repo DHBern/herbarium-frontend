@@ -1,6 +1,6 @@
 ---
 title: 'Timber and wood collections'
-featured: 'BERN-B-00005032'
+featured: 'BERN-B-00005032_1'
 ---
 
 # Timber and wood collections

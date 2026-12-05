@@ -80,12 +80,14 @@ export async function loadCollection(slug: string) {
 
 /**
  * Image API id of a unit's thumbnail. Display herbarium panels have the manifest id `009b` but the
- * image id `demo_9b`; all other units use their `Catalog_Number` for both.
+ * image id `demo_9b`. Collections with numbered images use the first image for the thumbnail.
  */
-export function unitImageId(unit: CollectionUnit) {
+export function unitImageId(unit: CollectionUnit, structure: CollectionStructure) {
 	const no = unit['Panel No'];
 	const side = unit['Panel side'];
-	if (no === undefined || side === undefined) return unit.Catalog_Number;
+	if (no === undefined || side === undefined) {
+		return structure.numberedImages ? `${unit.Catalog_Number}_1` : unit.Catalog_Number;
+	}
 	return `demo_${Number(no)}${String(side).trim()}`;
 }
 

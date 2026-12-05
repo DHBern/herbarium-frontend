@@ -59,3 +59,7 @@ image availability rather than guessing which records have images.
 
 Pass `--skip-images` to either command to avoid IIIF requests and inventory warnings. The
 `Image` field is then omitted, and the frontend treats every record as having an image.
+
+For curated collections whose IIIF image filenames are numbered (such as those under
+`dry/multiple` or `wet`), set `"numberedImages": true` in the collection's `structure.json`.
+Unit thumbnails then use `<Catalog_Number>_1`; manifest IDs and detail-page links stay unchanged.
