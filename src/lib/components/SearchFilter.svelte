@@ -34,7 +34,15 @@
 				multiple
 			>
 				{#each values as value (value)}
-					<ToggleGroup.Item class="whitespace-nowrap" {value}>
+					<ToggleGroup.Item class="flex items-center gap-2 whitespace-nowrap" {value}>
+						<span
+							class="inline-flex size-4 shrink-0 items-center justify-center rounded-sm border text-xs"
+							aria-hidden="true"
+						>
+							{#if selected.includes(value)}
+								<i class="fa-solid fa-check"></i>
+							{/if}
+						</span>
 						{value}
 					</ToggleGroup.Item>
 				{/each}
